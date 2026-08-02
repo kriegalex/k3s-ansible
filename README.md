@@ -157,7 +157,7 @@ Timothy-style victim cluster).
    - Create the vault (above).
    - Passwordless sudo for `{{ ansible_user }}` on **all** nodes:
      `ansible k3s_cluster -m command -a whoami --become` must succeed everywhere.
-     (k3s-worker4 was missing this as of 2026-07-17 — on the node:
+     (if a node is missing it, fix on the node:
      `echo 'k3s ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/k3s && sudo chmod 440 /etc/sudoers.d/k3s`)
    - Confirm `/usr/local/bin/k3s` exists on all nodes (install script then
      skips the download; version is unchanged).
