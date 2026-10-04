@@ -14,10 +14,10 @@ The previous techno-tim–based playbook is preserved on the
 
 | Path | Purpose |
 |---|---|
-| `site.yml` | Render pre-play (templated manifests) + `import_playbook` of the upstream site playbook |
+| `site.yml` | Render pre-play (templated manifests) + node sysctl play (`node_sysctls`, tag `sysctl`) + `import_playbook` of the upstream site playbook |
 | `k3s-io-ansible/` | Pinned upstream submodule (never edited) |
 | `inventory.yml` | Hosts; groups `server` / `agent` / `k3s_cluster` (names required by upstream) |
-| `group_vars/all/vars.yml` | k3s version, api endpoint, kubeconfig context, `metallb_ip_range` |
+| `group_vars/all/vars.yml` | k3s version, api endpoint, kubeconfig context, `node_sysctls`, `metallb_ip_range` |
 | `group_vars/all/vault.yml` | `token:` — ansible-vault encrypted, **not** committed (see below) |
 | `group_vars/server.yml` | `server_config_yaml` (all server flags) + `extra_manifests` (MetalLB) |
 | `group_vars/agent.yml` | `agent_config_yaml` |
@@ -63,6 +63,7 @@ ansible-galaxy collection install -r collections/requirements.yml
 ansible-playbook site.yml                          # full converge
 ansible-playbook site.yml --check --diff           # drift check (see baseline below)
 ansible-playbook site.yml --limit agent --forks 1  # agents one at a time
+ansible-playbook site.yml --tags sysctl --diff     # node sysctls only (no k3s restart)
 ```
 
 **Adding a node**: add it to `inventory.yml` under `agent`, then

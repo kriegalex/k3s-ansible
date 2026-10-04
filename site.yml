@@ -27,5 +27,25 @@
         dest: "{{ inventory_dir }}/manifests/rendered/metallb-pools.yaml"
         mode: "0644"
 
+# Node kernel limits the upstream prereq role doesn't manage. Tagged so it can
+# run on its own (`--tags sysctl`) without the upstream roles, which restart k3s
+# on every converge.
+- name: Apply node sysctls
+  hosts: k3s_cluster
+  gather_facts: false
+  become: true
+  tags: [sysctl]
+  tasks:
+    - name: Set node_sysctls in /etc/sysctl.d/60-k3s-homelab.conf
+      ansible.posix.sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value | string }}"
+        sysctl_file: /etc/sysctl.d/60-k3s-homelab.conf
+        state: present
+        reload: true
+      loop: "{{ node_sysctls | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+
 - name: Import upstream k3s-ansible site playbook
   ansible.builtin.import_playbook: k3s-io-ansible/playbooks/site.yml
