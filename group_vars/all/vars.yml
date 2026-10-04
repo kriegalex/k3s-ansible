@@ -10,6 +10,14 @@ api_port: 6443
 cluster_context: default
 user_kubectl: true
 
+# Kernel limits for every node, written by the sysctl play in site.yml. Ubuntu's
+# default of 128 inotify instances is shared by kubelet, containerd and every
+# root container; a busy node runs out ("Too many open files" from systemctl,
+# file watchers in pods). Values match what worker1 had run on for months.
+node_sysctls:
+  fs.inotify.max_user_instances: 512
+  fs.inotify.max_user_watches: 1048576
+
 # LoadBalancer pool advertised by MetalLB (L2) — rendered into
 # manifests/rendered/metallb-pools.yaml by the pre-play in site.yml.
 metallb_ip_range: 10.0.0.20-10.0.0.49
