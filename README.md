@@ -94,6 +94,33 @@ curl -fsSL https://raw.githubusercontent.com/metallb/metallb/v0.16.1/config/mani
 Leave `manifests/metallb-pools.yaml.j2` alone — pool config is decoupled from
 the install manifest by design.
 
+## Git workflow (trunk-based)
+
+- `main` is the only long-lived branch and describes what is applied to the
+  nodes. The GitHub ruleset on `main` blocks direct pushes, force pushes and
+  deletion; a change reaches `main` only through a pull request whose
+  `Lint and syntax-check` job (`.github/workflows/ci.yml`) is green on a branch
+  that is up to date with `main`. `archive/timothy-fork` is a frozen archive,
+  not a development branch.
+- Every change is made on its own short-lived branch, cut from the latest
+  `main` and named `<type>/<short-name>` with the Conventional Commits types:
+  `feat/node-sysctls`, `fix/…`, `docs/…`, `chore/…`. One concern per branch;
+  branches live for days, not weeks.
+- Every commit of a branch is a Conventional Commit worth keeping. Fold
+  fix-ups into the commit they fix before asking for the merge
+  (`git commit --fixup`, then `git rebase --autosquash`). A branch that fell
+  behind is rebased onto `main` (`git fetch && git rebase origin/main`) and
+  pushed with `git push --force-with-lease`; rewriting history is for one's own
+  unmerged branch only.
+- "Rebase and merge" is the only merge method: the branch's commits land on
+  `main` one by one, without a merge commit, and the branch is deleted on
+  merge. GitHub gives the landed commits new IDs, so the local branch is then
+  deleted with `git branch -D`.
+- Apply from the branch (`ansible-playbook site.yml …`) and merge in the same
+  session once the change is verified on the nodes, so that `main` never
+  describes something that is not applied. A change that is rolled back is
+  fixed or reverted on its branch before merging.
+
 ## Vault (required before any real run)
 
 The cluster token must match the live cluster byte-for-byte so nodes keep their
