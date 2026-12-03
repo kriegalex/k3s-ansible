@@ -5,7 +5,6 @@ name: CI
   push:
     branches:
       - main
-      - develop
 
 permissions:
   contents: read
