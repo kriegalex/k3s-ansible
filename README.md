@@ -14,7 +14,8 @@ The previous techno-tim–based playbook is preserved on the
 
 | Path | Purpose |
 |---|---|
-| `site.yml` | Render pre-play (templated manifests) + node sysctl play (`node_sysctls`, tag `sysctl`) + `import_playbook` of the upstream site playbook |
+| `site.yml` | Render pre-play (templated manifests) + node sysctl play (`node_sysctls`, tag `sysctl`) + needrestart play (tag `needrestart`) + `import_playbook` of the upstream site playbook |
+| `files/needrestart/90-longhorn-iscsid.conf` | needrestart override installed on every node: never auto-restart iscsid (why: comment in the file) |
 | `k3s-io-ansible/` | Pinned upstream submodule (never edited) |
 | `inventory.yml` | Hosts; groups `server` / `agent` / `k3s_cluster` (names required by upstream) |
 | `group_vars/all/vars.yml` | k3s version, api endpoint, kubeconfig context, `node_sysctls`, `metallb_ip_range` |
@@ -64,6 +65,7 @@ ansible-playbook site.yml                          # full converge
 ansible-playbook site.yml --check --diff           # drift check (see baseline below)
 ansible-playbook site.yml --limit agent --forks 1  # agents one at a time
 ansible-playbook site.yml --tags sysctl --diff     # node sysctls only (no k3s restart)
+ansible-playbook site.yml --tags needrestart --diff  # needrestart override only (no restart)
 ```
 
 **Adding a node**: add it to `inventory.yml` under `agent`, then
