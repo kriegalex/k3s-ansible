@@ -47,5 +47,23 @@
       loop_control:
         label: "{{ item.key }}"
 
+# Keep Ubuntu's needrestart from restarting iscsid after library updates: a
+# restart during iscsid's session re-sync can turn a Longhorn volume read-only
+# (reasoning in the file itself). Tagged like the sysctl play; nothing restarts.
+- name: Keep needrestart from restarting iscsid
+  hosts: k3s_cluster
+  gather_facts: false
+  become: true
+  tags: [needrestart]
+  tasks:
+    - name: Install /etc/needrestart/conf.d/90-longhorn-iscsid.conf
+      ansible.builtin.copy:
+        src: files/needrestart/90-longhorn-iscsid.conf
+        dest: /etc/needrestart/conf.d/90-longhorn-iscsid.conf
+        owner: root
+        group: root
+        mode: "0644"
+        validate: perl -c %s
+
 - name: Import upstream k3s-ansible site playbook
   ansible.builtin.import_playbook: k3s-io-ansible/playbooks/site.yml
